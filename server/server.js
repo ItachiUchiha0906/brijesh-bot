@@ -6,11 +6,14 @@ import authRoutes from './routes/auth.routes.js';
 import chatRoutes from './routes/chat.routes.js';
 import { protect } from './middleware/auth.middleware.js';
 import rateLimiter from './middleware/rateLimit.middleware.js';
+import metricsRouter from './routes/metrics.routes.js';
 
 dotenv.config();
 connectDB();
 
 const app = express();
+
+app.use('/metrics', metricsRouter);
 
 // CORS (adjust origins as needed)
 app.use(cors({

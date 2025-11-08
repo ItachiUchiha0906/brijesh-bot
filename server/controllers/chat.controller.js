@@ -198,3 +198,14 @@ export const streamMessage = async (req, res) => {
     } catch {}
   }
 };
+
+export const exportConversation = async (req, res) => {
+  const { conversationId } = req.params;
+  const conv = await Conversation.findById(conversationId);
+  if (!conv || String(conv.userId) !== req.user.id) return res.status(404).json({ message:'Not found' });
+  const msgs = await Message.find({ conversationId }).sort({ createdAt:1 }).lean();
+  const payload = { conversation: conv.toObject(), messages: msgs };
+  res.setHeader('Content-Type','application/json');
+  res.setHeader('Content-Disposition', `attachment; filename="conversation-${conversationId}.json"`);
+  res.status(200).send(JSON.stringify(payload, null, 2));
+};
